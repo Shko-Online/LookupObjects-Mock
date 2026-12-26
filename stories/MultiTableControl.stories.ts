@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/html';
+import type { Meta, StoryObj } from '@storybook/html-vite';
 import type { IInputs, IOutputs } from '../__sample-components__/MultiTableControl/generated/ManifestTypes';
 
-import { useArgs, useEffect } from '@storybook/preview-api';
+import { useArgs, useEffect } from 'storybook/preview-api';
 import { MultiTableControl as Component } from '../__sample-components__/MultiTableControl';
 import {
     AttributeType,

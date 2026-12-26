@@ -1,0 +1,42 @@
+/* The reset of Tailwind changes the whole page, so the lookup has its own. :where() lets the classes win. */
+@tailwind base;
+@layer base {
+    :where(.so-lookup) :where(*, ::before, ::after) {
+        box-sizing: border-box;
+        border: 0 solid #e5e7eb;
+        margin: 0;
+        padding: 0;
+    }
+    :where(.so-lookup) {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        color: #262626;
+        text-align: start;
+    }
+    :where(.so-lookup) :where(button, input) {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+    }
+    :where(.so-lookup) :where(button:not(:disabled)) {
+        cursor: pointer;
+    }
+    :where(.so-lookup) :where(ul) {
+        list-style: none;
+    }
+    :where(.so-lookup) :where(h1, h2, h3) {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+    :where(.so-lookup) :where(img, svg) {
+        display: block;
+        vertical-align: middle;
+    }
+    :where(.so-lookup) :where(button:focus-visible) {
+        outline: 2px solid #1d4ed8;
+        outline-offset: 2px;
+    }
+}
+@tailwind components;
+@tailwind utilities;

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/html';
+import type { Meta, StoryObj } from '@storybook/html-vite';
 import type { IInputs, IOutputs } from '../__sample-components__/MultiSelectControl/generated/ManifestTypes';
 
-import { useArgs, useEffect } from '@storybook/preview-api';
+import { useArgs, useEffect } from 'storybook/preview-api';
 import { MultiSelectControl as Component } from '../__sample-components__/MultiSelectControl';
 import {
     AttributeType,

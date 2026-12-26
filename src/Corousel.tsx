@@ -35,8 +35,10 @@ export const Carousel = React.forwardRef<CarouselRef, CarouselProps<unknown>>(
         return (
             <div className={'so.flex so.flex-row so.relative so.w-full so.justify-between'}>
                 <button
+                    aria-label="Previous"
                     className="so.flex so.text-inherit so.w-8 so.cursor-pointer so.bg-transparent so.justify-center so.items-center so.box-border so.fill-neutral-600 hover:so.fill-blue-700"
                     onClick={() => prev({ behavior: scrollBehavior })}
+                    type="button"
                 >
                     <svg
                         className="so.fill-inherit "
@@ -57,12 +59,14 @@ export const Carousel = React.forwardRef<CarouselRef, CarouselProps<unknown>>(
                     )}
                 </ul>
                 <button
+                    aria-label="Next"
                     className={
                         'so.flex so.text-inherit so.w-8 so.cursor-pointer so.bg-transparent so.justify-center so.items-center so.box-border  so.fill-neutral-600 hover:so.fill-blue-700'
                     }
                     onClick={() => {
                         next({ behavior: scrollBehavior });
                     }}
+                    type="button"
                 >
                     <svg
                         className="so.fill-inherit"

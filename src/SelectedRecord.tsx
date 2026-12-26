@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Carousel, CarouselItem, CarouselRef } from './Corousel';
+import RecordIcon from './RecordIcon';
 import SearchLookup from './SearchLookup';
 
 function SelectedRecord({
@@ -40,7 +41,7 @@ function SelectedRecord({
                             <ul className="so.flex so.flex-1 so.overflow-hidden so.flex-row so.relative so.outline-none">
                                 <li className="so.flex so.flex-row so.flex-nowrap so.text-nowrap so.mx-1 so.h-6 so.rounded so.items-center so.max-w-full so.text-sky-800 so.bg-sky-100 hover hover:so.bg-blue-200">
                                     <div className="so.justify-center so.flex so.text-sm so.items-center so.px-1 so.w-6">
-                                        <img className="so.h-5 so.w-5" src="./favicon.ico" />
+                                        <RecordIcon className="so.h-5 so.w-5" />
                                     </div>
                                     <div
                                         className="so.px-1 so.cursor-pointer so.text-sky-800 so.underline so.decoration-sky-800 so.decoration-1 so.leading-5 block so.text-nowrap "
@@ -49,6 +50,7 @@ function SelectedRecord({
                                         {item.name}
                                     </div>
                                     <button
+                                        aria-label={`Remove ${item.name}`}
                                         className="so.px-2 so.flex so.text-inherit so.rounded so.bg-transparent so.items-center"
                                         onClick={() => onUnSelect(item)}
                                         role="button"
@@ -86,7 +88,7 @@ function SelectedRecord({
             <ul className="so.flex so.flex-1 so.overflow-hidden so.flex-row so.relative so.outline-none">
                 <li className="so.flex so.flex-row so.flex-nowrap so.mx-1 so.h-6 so.rounded so.items-center so.max-w-full so.text-sky-800 so.bg-sky-100 hover hover:so.bg-blue-200">
                     <div className="so.justify-center so.flex so.text-sm so.items-center so.px-1">
-                        <img className="so.h-5 so.w-5" src="./favicon.ico" />
+                        <RecordIcon className="so.h-5 so.w-5" />
                     </div>
                     <div
                         className="so.px-1 so.cursor-pointer so.text-sky-800 so.underline so.decoration-sky-800 so.decoration-1 so.leading-5 block so.truncate"
@@ -95,6 +97,7 @@ function SelectedRecord({
                         {selected[0].name}
                     </div>
                     <button
+                        aria-label={`Remove ${selected[0].name}`}
                         className="so.px-2 so.flex so.text-inherit so.rounded so.bg-transparent so.items-center"
                         onClick={() => onUnSelect(selected[0])}
                         role="button"

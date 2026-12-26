@@ -8,7 +8,7 @@ pool:
 steps:
 - task: NodeTool@0
   inputs:
-    versionSpec: '20.x'
+    versionSpec: '24.x'
 
 - task: Npm@1
   inputs:
@@ -20,6 +20,12 @@ steps:
     command: 'custom'
     customCommand: 'run build'
   displayName: "Build"
+
+- script: 'npx playwright-core install chromium'
+  displayName: 'Install the browser of the tests'
+
+- script: 'npm test'
+  displayName: 'Test'
 
 - script: 'npx semantic-release'
   displayName: 'Semantic Release'
