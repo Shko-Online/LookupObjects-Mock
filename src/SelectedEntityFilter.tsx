@@ -1,4 +1,4 @@
-import { ShkoOnline } from '@shko.online/componentframework-mock';
+import type { ShkoOnline } from '@shko.online/componentframework-mock';
 import React from 'react';
 
 function SelectedEntityFilter({ entity, OnAllClick }: { entity: ShkoOnline.EntityMetadata; OnAllClick: () => void }) {
@@ -23,7 +23,7 @@ function SelectedEntityFilter({ entity, OnAllClick }: { entity: ShkoOnline.Entit
                 <span className="so.text-xs so.text-neutral-800">All</span>
             </button>
             <div className="so.flex so.h-8   so.justify-center so.items-center so.align-middle">
-                <h3 className="so.text-sm so.text-neutral-800">{entity?.DisplayName} </h3>
+                <h3 className="so.text-sm so.text-neutral-800">{entity?.DisplayName || entity?.LogicalName}</h3>
             </div>
         </div>
     );

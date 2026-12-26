@@ -21,7 +21,7 @@ const compat = new FlatCompat({
 });
 
 export default defineConfig([
-    globalIgnores(['.babelrc.js', '**/generated/*.ts', 'lib/*', 'src/LookupCss.css', '.storybook/react-jsx-*']),
+    globalIgnores(['**/generated/*.ts', 'lib/*', 'src/LookupCss.css', 'storybook-static/*']),
     {
         extends: compat.extends(
             'eslint:recommended',
@@ -43,6 +43,7 @@ export default defineConfig([
         languageOptions: {
             globals: {
                 ...globals.browser,
+                ...globals.node,
             },
 
             parser: tsParser,
@@ -71,7 +72,6 @@ export default defineConfig([
             'prettier/prettier': 'error',
             'arrow-body-style': 'off',
             'prefer-arrow-callback': 'off',
-            'linebreak-style': ['error', 'windows'],
 
             quotes: [
                 'error',

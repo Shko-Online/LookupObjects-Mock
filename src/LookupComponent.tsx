@@ -1,18 +1,21 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { MetadataDB } from '@shko.online/componentframework-mock';
-import './LookupCss.css';
+import type { MetadataDB } from '@shko.online/componentframework-mock';
+import type { LookupOptions } from './findRecords';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { findRecords } from './findRecords';
 import SingleEntityFilter from './SingleEntityFilter';
 import MultiEntityFilter from './MultiEntityFilter';
 import Header from './Header';
 import Footer from './Footer';
 
+import RecordIcon from './RecordIcon';
 import SelectedRecord from './SelectedRecord';
 import SearchLookup from './SearchLookup';
 
 interface ILookupComponentProps {
     unmount: () => void;
     resolve: (value: ComponentFramework.LookupValue[] | PromiseLike<ComponentFramework.LookupValue[]>) => void;
-    lookupOptions: ComponentFramework.UtilityApi.LookupOptions;
+    lookupOptions: LookupOptions;
     db: MetadataDB;
 }
 
@@ -20,77 +23,48 @@ function LookupComponent({ unmount, resolve, lookupOptions, db }: ILookupCompone
     const { allowMultiSelect, entityTypes } = lookupOptions;
     const [results, setResults] = useState<ComponentFramework.LookupValue[]>(null);
     const [selected, setSelected] = useState<ComponentFramework.LookupValue[]>(null);
+    const [entityFilter, setEntityFilter] = useState<string>();
+    const [error, setError] = useState<string>();
     const selectedIds = useMemo(() => selected?.map((i) => i.id) || [], [selected]);
     const inpuRef = useRef<HTMLInputElement>();
-    const onCloseClick = useCallback(() => {
-        console.log('unmount?');
-        unmount();
-        resolve([]);
-    }, [resolve, unmount]);
+    const close = useCallback(
+        (value: ComponentFramework.LookupValue[]) => {
+            unmount();
+            resolve(value);
+        },
+        [resolve, unmount],
+    );
+    const onCloseClick = useCallback(() => close([]), [close]);
+    // A model-driven app answers with an empty list when nothing is selected
+    const onAddClick = useCallback(() => close(selected || []), [close, selected]);
 
     const searchRecords = useCallback(
-        (search?: string) => {
-            const result: ComponentFramework.LookupValue[] = [];
-            entityTypes.forEach((value) => {
-                const metadata = db.getTableMetadata(value);
-
-                const select = `SELECT ${metadata.PrimaryIdAttribute}, ${metadata.PrimaryNameAttribute}
-                                FROM ${metadata.LogicalName}
-                                ${search ? `WHERE ${metadata.PrimaryNameAttribute || 'name'} LIKE '%${search}%'` : ''}`;
-
-                const res = (db.db.exec(select) as unknown[]).map(
-                    (v) =>
-                        ({
-                            entityType: value,
-                            id: v[metadata.PrimaryIdAttribute],
-                            name: v[metadata.PrimaryNameAttribute],
-                        }) as ComponentFramework.LookupValue,
-                );
-                result.push(...res);
-            });
-
-            console.log('Result', result);
-            setResults(result.filter((i) => !selectedIds.includes(i.id)));
+        (search?: string, entity = entityFilter) => {
+            try {
+                const records = entityTypes
+                    .filter((entityType) => !entity || entityType === entity)
+                    .flatMap((entityType) => findRecords(db, entityType, lookupOptions, search));
+                setError(undefined);
+                setResults(records.filter(({ id }) => !selectedIds.includes(id)));
+            } catch (e) {
+                setError((e as Error).message);
+                setResults(null);
+            }
         },
-        [db, entityTypes, selectedIds],
+        [db, entityFilter, entityTypes, lookupOptions, selectedIds],
     );
 
-    const searchByEntityRecords = useCallback(
+    const onEntityFilter = useCallback(
         (entity?: string) => {
-            const search = inpuRef?.current?.value;
-            const result: ComponentFramework.LookupValue[] = [];
-            console.log(entity);
-            lookupOptions.entityTypes.forEach((value) => {
-                if (entity && value !== entity) {
-                    return;
-                }
-                const metadata = db.getTableMetadata(value);
-
-                const select = `SELECT ${metadata.PrimaryIdAttribute}, ${metadata.PrimaryNameAttribute}
-                                FROM ${metadata.LogicalName}
-                                ${search ? `WHERE ${metadata.PrimaryNameAttribute || 'name'} LIKE '%${search}%'` : ''}`;
-
-                const res = (db.db.exec(select) as unknown[]).map(
-                    (v) =>
-                        ({
-                            entityType: value,
-                            id: v[metadata.PrimaryIdAttribute],
-                            name: v[metadata.PrimaryNameAttribute],
-                        }) as ComponentFramework.LookupValue,
-                );
-                result.push(...res);
-            });
-
-            console.log('Result', result);
-            setResults(result.filter((i) => !selectedIds?.includes(i.id)));
+            setEntityFilter(entity);
+            searchRecords(inpuRef.current?.value, entity || '');
         },
-        [db, lookupOptions.entityTypes, selectedIds],
+        [searchRecords],
     );
 
-    const OnSearchClick = useCallback(() => {
-        const search = inpuRef.current.value;
-        searchRecords(search);
-    }, [searchRecords]);
+    const OnSearchClick = useCallback(() => searchRecords(inpuRef.current?.value), [searchRecords]);
+
+    useEffect(() => inpuRef.current?.focus(), []);
 
     const onSelect = useCallback(
         (lookup: ComponentFramework.LookupValue) => {
@@ -121,12 +95,6 @@ function LookupComponent({ unmount, resolve, lookupOptions, db }: ILookupCompone
         [allowMultiSelect],
     );
 
-    const onAddClick = useCallback(() => {
-        resolve(selected);
-        setSelected(null);
-        unmount();
-    }, [resolve, selected, unmount]);
-
     const lookForRecords = useMemo(() => {
         if (lookupOptions.entityTypes.length > 1) {
             return 'Look for records';
@@ -137,22 +105,27 @@ function LookupComponent({ unmount, resolve, lookupOptions, db }: ILookupCompone
 
     const entityTypesFilter = useMemo(() => {
         const metadata = db.getTableMetadata(lookupOptions.entityTypes[0]);
-        // return 'Look for ' + (metadata.DisplayCollectionName || metadata.DisplayName || metadata.LogicalName);
         return lookupOptions.entityTypes.length === 1 ? (
             <SingleEntityFilter entity={metadata?.DisplayName || metadata?.LogicalName} />
         ) : (
             <MultiEntityFilter
                 db={db}
+                entityFilter={entityFilter}
                 entityTypes={lookupOptions.entityTypes}
+                onEntityFilter={onEntityFilter}
                 results={results}
-                searchByEntityRecords={searchByEntityRecords}
             />
         );
-    }, [db, lookupOptions.entityTypes, results, searchByEntityRecords]);
+    }, [db, entityFilter, lookupOptions.entityTypes, onEntityFilter, results]);
 
     return (
         <div className="so.fixed so.top-0 so.bottom-0 so.right-0 so.left-0 so.z-50 so.w-full so.bg-opacity-30 so.bg-black so.flex so.justify-end">
-            <div className="so.flex so.flex-col so.h-full so.box-border so.bg-white so.border-solid so.border-2 so.border-transparent so.overflow-auto so.flex-nowrap so.w-[400px] so.content-start so.outline-none so.text-neutral-800 so.font-sans so.font-normal so.antialiased so.visible">
+            <div
+                aria-label="Lookup Records"
+                aria-modal="true"
+                className="so.flex so.flex-col so.h-full so.box-border so.bg-white so.border-solid so.border-2 so.border-transparent so.overflow-auto so.flex-nowrap so.w-[400px] so.content-start so.outline-none so.text-neutral-800 so.font-sans so.font-normal so.antialiased so.visible"
+                role="dialog"
+            >
                 <section className="so.flex so.flex-col so.flex-1">
                     <Header onCloseClick={onCloseClick} />
                     <div
@@ -189,7 +162,12 @@ function LookupComponent({ unmount, resolve, lookupOptions, db }: ILookupCompone
                                         </div>
                                     </div>
                                     <div className="so.w-full so.flex so.flex-1 so.flex-col" role="presentation">
-                                        {results === null && (
+                                        {error && (
+                                            <span className="so.p-2 so.text-sm so.text-red-700" role="alert">
+                                                The mock can&apos;t search: {error}
+                                            </span>
+                                        )}
+                                        {results === null && !error && (
                                             <span className="so.p-2 so.text-sm so.leading-8 so.cursor-default so.text-neutral-800">
                                                 Type to search or press Enter to browse
                                             </span>
@@ -208,12 +186,10 @@ function LookupComponent({ unmount, resolve, lookupOptions, db }: ILookupCompone
                                                             className="so.flex so.flex-1  so.gap-x-1 so.min-h-12 so.items-center so.overflow-hidden so.rounded hover:so.bg-gray-200"
                                                             key={r.id}
                                                             onClick={() => onSelect(r)}
+                                                            type="button"
                                                         >
                                                             <div className="so.justify-start so.flex so.text-sm so.items-center so.px-1">
-                                                                <img
-                                                                    className="so.h-6 so.w-6"
-                                                                    src="./favicon.ico"
-                                                                ></img>
+                                                                <RecordIcon className="so.h-6 so.w-6" />
                                                             </div>
                                                             <div className="so.flex-1 so.truncate so.text-start">
                                                                 {r.name}
