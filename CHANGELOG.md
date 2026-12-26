@@ -1,3 +1,10 @@
+## [0.4.2](https://github.com/Shko-Online/LookupObjects-Mock/compare/v0.4.1...v0.4.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* show the lookup on any page, with the filters of the control ([a818e20](https://github.com/Shko-Online/LookupObjects-Mock/commit/a818e201346e40c6ab98c428e0881a079dafb6b6))
+
 ## [0.4.1](https://github.com/Shko-Online/LookupObjects-Mock/compare/v0.4.0...v0.4.1) (2025-10-12)
 
 
