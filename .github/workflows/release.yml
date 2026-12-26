@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, beta, alpha]
   pull_request:
+  workflow_dispatch: # publishes the version of main, when npm refused it after the release made its tag
 
 permissions:
   contents: read
@@ -44,3 +45,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx --no-install semantic-release
+
+  publish-again:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # to enable use of OIDC for trusted publishing and npm provenance
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      # npm refuses a version that it already has, so this can't replace a release
+      - run: npm publish --access public
