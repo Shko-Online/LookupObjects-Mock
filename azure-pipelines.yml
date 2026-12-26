@@ -26,9 +26,3 @@ steps:
 
 - script: 'npm test'
   displayName: 'Test'
-
-- script: 'npx semantic-release'
-  displayName: 'Semantic Release'
-  env:
-    GITHUB_TOKEN: $(GITHUB_TOKEN)
-    NPM_TOKEN: $(NPM_TOKEN)
